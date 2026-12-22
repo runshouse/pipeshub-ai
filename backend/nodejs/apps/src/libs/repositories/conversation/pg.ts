@@ -2038,9 +2038,6 @@ export class PgConversationRepository
     patch: TurnSessionPatch,
     tx?: Tx,
   ): Promise<boolean> {
-    if (patch.leaseRunId !== undefined) {
-      throw new Error('Run leases are not supported on PostgreSQL');
-    }
     const oid = oidOf(id);
     if (!oid) return false;
     const modelPatch: Record<string, unknown> = {};
@@ -2061,7 +2058,9 @@ export class PgConversationRepository
     };
     return inUnit(tx, { write: true }, async (k) => {
       assertOrg(k, orgId);
-      // The newest MAX_CONVERSATION_ERRORS errors are kept, as the document store's `$slice` keeps them.
+      // The newest MAX_CONVERSATION_ERRORS errors are kept, as the document store's `$slice` keeps them. A `leaseRunId`
+      // matches the run the chat holds in `ext`, read through the row since not every database has that column; a chat
+      // that holds no run matches nothing.
       const r = await k.query(
         `/* pipeshub:conversation.patch_turn_session */ UPDATE conversation.chat_sessions s SET
             last_activity_at = $3,
@@ -2075,7 +2074,8 @@ export class PgConversationRepository
                 WITH ORDINALITY AS x(e, i)
               WHERE i > jsonb_array_length(s.conversation_errors) + 1 - $11) END,
             updated_at = $12
-          WHERE s.org_id = $1 AND s.id = $2::text AND NOT s.is_deleted`,
+          WHERE s.org_id = $1 AND s.id = $2::text AND NOT s.is_deleted
+            AND ($13::text IS NULL OR to_jsonb(s) -> 'ext' -> 'activeRun' ->> 'runId' = $13)`,
         [
           k.orgId,
           oid,
@@ -2093,6 +2093,7 @@ export class PgConversationRepository
             : null,
           MAX_CONVERSATION_ERRORS,
           now,
+          patch.leaseRunId ?? null,
         ],
       );
       return (r.rowCount ?? 0) > 0;

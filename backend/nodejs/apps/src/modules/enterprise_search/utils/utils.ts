@@ -148,6 +148,7 @@ import type { Tx } from '../../../libs/repositories/uow';
 import { isReplicaSet } from '../../../libs/utils/replica-set';
 import { markErasureRequested } from '../../../libs/repositories/agent-harness/session-fields';
 import { parseSourcesRead } from '../../agent-harness/domain/sources-read';
+import { requestKnowledgeLimit } from '../../../libs/context/request-context';
 
 /** A citation as the AI service returns it with an answer. */
 type ICitation = IAIResponse['citations'][number];
@@ -1293,6 +1294,13 @@ export const buildAIResponseMessage = (
   if (read !== undefined) message.sourcesRead = read;
   else if (data.sourcesRead !== undefined && data.sourcesRead !== null)
     message.sourcesRead = { recordIds: [], complete: false };
+  // An answer to a limited token says so, or that token could not read back one that names no source.
+  const within = requestKnowledgeLimit();
+  if (within !== undefined)
+    message.sourcesRead = {
+      ...(message.sourcesRead ?? { recordIds: [], complete: true }),
+      within,
+    };
 
   // Include referenceData if present (IDs for follow-up queries)
   // This stores technical IDs that were in the response for later reference

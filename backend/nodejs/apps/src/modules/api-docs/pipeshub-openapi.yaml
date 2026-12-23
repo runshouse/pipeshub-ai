@@ -41024,18 +41024,26 @@ paths:
               properties:
                 fullName:
                   type: string
-                  description: Full display name. May be empty; an empty or whitespace-only value is stored as `""`.
+                  minLength: 1
+                  maxLength: 100
+                  pattern: '\S'
+                  description: |
+                    Full display name. Surrounding whitespace is trimmed first; an empty or whitespace-only value, or
+                    more than 100 characters, is refused (`VALIDATION_ERROR`).
                   example: "John Smith"
                 firstName:
                   type: string
+                  maxLength: 100
                   description: First name only
                   example: "John"
                 lastName:
                   type: string
+                  maxLength: 100
                   description: Last name only
                   example: "Smith"
                 middleName:
                   type: string
+                  maxLength: 100
                   description: Middle name
                   example: "Alan"
                 email:
@@ -43219,6 +43227,7 @@ paths:
                 fullName:
                   type: string
                   minLength: 1
+                  maxLength: 100
                   pattern: '\S'
                   description: |
                     The new full name. Leading and trailing whitespace is trimmed before validation, so a
@@ -43235,6 +43244,7 @@ paths:
                 fullName:
                   type: string
                   minLength: 1
+                  maxLength: 100
                   pattern: '\S'
                   description: |
                     The new full name. Leading and trailing whitespace is trimmed before validation, so a
@@ -43341,6 +43351,7 @@ paths:
                 firstName:
                   type: string
                   minLength: 1
+                  maxLength: 100
                   pattern: '\S'
                   description: |
                     The new first name. Leading and trailing whitespace is trimmed before validation, so a
@@ -43357,6 +43368,7 @@ paths:
                 firstName:
                   type: string
                   minLength: 1
+                  maxLength: 100
                   pattern: '\S'
                   description: |
                     The new first name. Leading and trailing whitespace is trimmed before validation, so a
@@ -43461,6 +43473,7 @@ paths:
                 lastName:
                   type: string
                   minLength: 1
+                  maxLength: 100
                   pattern: '\S'
                   description: |
                     The new last name. Leading and trailing whitespace is trimmed before validation, so a
@@ -43477,6 +43490,7 @@ paths:
                 lastName:
                   type: string
                   minLength: 1
+                  maxLength: 100
                   pattern: '\S'
                   description: |
                     The new last name. Leading and trailing whitespace is trimmed before validation, so a

@@ -403,6 +403,8 @@ export interface AppliedFilterNode {
   mimeType?: string;
   /** Named in the question with @. Absent on messages saved before this was kept. */
   mentioned?: boolean;
+  /** The source was deleted since the question was asked. */
+  deleted?: boolean;
 }
 
 export interface AppliedFilters {

@@ -1964,6 +1964,8 @@ export function ChatInput({
         store.setCollectionMetaCache({ ...store.collectionMetaCache, ...meta });
       }
       const sentFiles = new Set(uploadedFiles.filter((f) => f.status === 'uploaded'));
+      const leftOut = uploadedFiles.filter((f) => f.status === 'error').map((f) => f.name);
+      if (leftOut.length > 0) toast.error(t('chat.attachments.uploadFailedNamedRetry', { name: leftOut.join(', ') }));
       // A send the host confirms later may land after the person typed on: only what was sent leaves the box.
       const clearDraft = () => {
         const now = messageRef.current;
@@ -1975,7 +1977,7 @@ export function ChatInput({
         }
         setMessage('');
         setMentions([]);
-        setUploadedFiles([]);
+        setUploadedFiles((files) => files.filter((f) => !sentFiles.has(f)));
         setShowUploadArea(false);
         setQuotedExcerpt(null);
         setQuotedExcerptTruncated(false);
